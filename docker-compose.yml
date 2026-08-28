@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  spotify-db:
+    image: postgres:16-alpine
+    container_name: spotify-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: spotify_playlist
+    volumes:
+      - spotify_db_data:/var/lib/postgresql/data
+    ports:
+      - "5444:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  spotify-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: spotify-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@spotify-db:5432/spotify_playlist?sslmode=disable
+    depends_on:
+      spotify-db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  spotify-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: spotify-frontend
+    ports:
+      - "3030:80"
+    depends_on:
+      - spotify-backend
+    restart: unless-stopped
+
+volumes:
+  spotify_db_data:
