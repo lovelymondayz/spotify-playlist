@@ -1,9 +1,9 @@
-version: "3.8"
-
 services:
   spotify-db:
     image: postgres:16-alpine
     container_name: spotify-db
+    env_file:
+      - .env
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -13,6 +13,11 @@ services:
     ports:
       - "5444:5432"
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -25,7 +30,7 @@ services:
       dockerfile: Dockerfile
     container_name: spotify-backend
     ports:
-      - "8080:8080"
+      - "8090:8080"
     env_file:
       - .env
     environment:
@@ -34,6 +39,11 @@ services:
       spotify-db:
         condition: service_healthy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
@@ -50,6 +60,11 @@ services:
     depends_on:
       - spotify-backend
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   spotify_db_data:

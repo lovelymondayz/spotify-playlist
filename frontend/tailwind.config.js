@@ -1,6 +1,64 @@
+/** @type {import('tailwindcss').Config} */
 export default {
-  plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        neutral: {
+          0: '#FFFFFF',
+          50: '#F8FAFC',
+          100: '#F1F5F9',
+          200: '#E2E8F0',
+          300: '#CBD5E1',
+          400: '#94A3B8',
+          500: '#64748B',
+          600: '#475569',
+          700: '#334155',
+          800: '#1E293B',
+          900: '#0F172A',
+        },
+        bg: '#F8FAFC',
+        surface: '#FFFFFF',
+        'surface-alt': '#F1F5F9',
+        border: '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        text: '#1E293B',
+        'text-muted': '#64748B',
+        'text-subtle': '#94A3B8',
+        primary: '#1DB954',
+        'primary-hover': '#1AA34A',
+        'primary-active': '#178D3F',
+        'primary-subtle': '#EDFCF2',
+        success: '#22C55E',
+        'success-subtle': '#F0FDF4',
+        warning: '#F59E0B',
+        'warning-subtle': '#FFFBEB',
+        danger: '#EF4444',
+        'danger-subtle': '#FEF2F2',
+        info: '#3B82F6',
+        'info-subtle': '#EFF6FF',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      borderRadius: {
+        sm: '0.375rem',
+        md: '0.5rem',
+        lg: '0.75rem',
+        xl: '1rem',
+        full: '9999px',
+      },
+      boxShadow: {
+        sm: '0 1px 2px rgba(15, 23, 42, 0.06)',
+        md: '0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04)',
+        lg: '0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06)',
+      },
+      transitionDuration: {
+        fast: '120ms',
+        base: '200ms',
+        slow: '320ms',
+      },
+    },
   },
+  plugins: [require('@tailwindcss/forms')],
 }
