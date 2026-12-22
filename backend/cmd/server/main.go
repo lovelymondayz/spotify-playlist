@@ -1,13 +1,17 @@
 package main
 
 import (
+	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log"
 	"math/rand"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -20,16 +24,16 @@ var db *sql.DB
 // ─── Vibe Keywords Mapping ───────────────────────────────────────
 
 var vibeKeywords = map[string][]string{
-	"happy":        {"happy", "joy", "upbeat", "feel good", "sunny", "bright", "cheerful", "dance"},
-	"sad":          {"sad", "melancholy", "rainy day", "heartbreak", "tears", "lonely", "blue"},
-	"energetic":    {"energetic", "workout", "pump up", "hype", "party", "club", "edm", "dance"},
-	"chill":        {"chill", "lofi", "relax", "study", "sleep", "ambient", "calm", "peaceful"},
-	"romantic":     {"romantic", "love", "date night", "slow dance", "intimate", "passion"},
-	"nostalgic":    {"nostalgic", "throwback", "90s", "2000s", "childhood", "memories", "retro"},
-	"angry":        {"angry", "rage", "metal", "hard rock", "aggressive", "intense"},
-	"focus":        {"focus", "concentration", "deep work", "coding", "instrumental", "classical"},
-	"road trip":    {"road trip", "driving", "highway", "adventure", "travel", "freedom"},
-	"rainy":        {"rainy", "cozy", "coffee shop", "window", "thunderstorm", "warm"},
+	"happy":     {"happy", "joy", "upbeat", "feel good", "sunny", "bright", "cheerful", "dance"},
+	"sad":       {"sad", "melancholy", "rainy day", "heartbreak", "tears", "lonely", "blue"},
+	"energetic": {"energetic", "workout", "pump up", "hype", "party", "club", "edm", "dance"},
+	"chill":     {"chill", "lofi", "relax", "study", "sleep", "ambient", "calm", "peaceful"},
+	"romantic":  {"romantic", "love", "date night", "slow dance", "intimate", "passion"},
+	"nostalgic": {"nostalgic", "throwback", "90s", "2000s", "childhood", "memories", "retro"},
+	"angry":     {"angry", "rage", "metal", "hard rock", "aggressive", "intense"},
+	"focus":     {"focus", "concentration", "deep work", "coding", "instrumental", "classical"},
+	"road trip": {"road trip", "driving", "highway", "adventure", "travel", "freedom"},
+	"rainy":     {"rainy", "cozy", "coffee shop", "window", "thunderstorm", "warm"},
 }
 
 var genreSeeds = map[string][]string{
@@ -92,8 +96,8 @@ type VibeResult struct {
 func analyzeVibe(prompt string) VibeResult {
 	promptLower := strings.ToLower(prompt)
 	result := VibeResult{
-		Genres: []string{},
-		Energy: 0.5,
+		Genres:  []string{},
+		Energy:  0.5,
 		Valence: 0.5,
 	}
 
@@ -142,7 +146,7 @@ func analyzeVibe(prompt string) VibeResult {
 		result.Valence = 0.7
 	case "angry":
 		result.Energy = 0.9
-	result.Valence = 0.2
+		result.Valence = 0.2
 	case "nostalgic":
 		result.Energy = 0.5
 		result.Valence = 0.5
@@ -210,10 +214,10 @@ func root(c *gin.Context) {
 		"service": "Spotify Playlist Generator",
 		"version": "1.0.0",
 		"endpoints": gin.H{
-			"POST /generate": "Generate playlist from prompt",
-			"GET /playlists": "List all playlists",
+			"POST /generate":     "Generate playlist from prompt",
+			"GET /playlists":     "List all playlists",
 			"GET /playlists/:id": "Get playlist details",
-			"GET /analyze": "Analyze vibe of a prompt",
+			"GET /analyze":       "Analyze vibe of a prompt",
 		},
 	})
 }
@@ -355,5 +359,25 @@ func main() {
 		port = "8080"
 	}
 	log.Printf("🎵 Spotify Playlist Generator running on :%s", port)
-	r.Run(":" + port)
+	runServer(&http.Server{Addr: ":" + port, Handler: r})
+}
+
+// runServer serves until SIGINT/SIGTERM, then shuts down with a 10s timeout.
+func runServer(srv *http.Server) {
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("server: %v", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Println("shutting down server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Printf("server shutdown: %v", err)
+	}
 }
