@@ -340,6 +340,7 @@ func main() {
 	defer db.Close()
 
 	r := gin.Default()
+	r.Use(RateLimit(100, 1000))
 	r.Use(func(c *gin.Context) {
 		c.Header("Access-Control-Allow-Origin", "*")
 		c.Header("Access-Control-Allow-Methods", "*")
