@@ -114,7 +114,7 @@ export default function Home() {
           >
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-white">Your Playlist</h2>
+                <h2 className="text-2xl font-semibold text-white">Your Playlist</h2>
                 <p className="text-white/60">
                   Vibe: <span className="text-green-400 capitalize">{result.vibe}</span> • {result.trackCount} tracks
                 </p>

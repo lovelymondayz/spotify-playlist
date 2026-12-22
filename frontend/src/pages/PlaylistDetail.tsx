@@ -46,7 +46,7 @@ export default function PlaylistDetail() {
       </Link>
 
       <div className="card-glow p-6 space-y-2">
-        <h1 className="text-3xl font-bold text-white">{playlist.prompt}</h1>
+        <h1 className="text-3xl font-semibold text-white">{playlist.prompt}</h1>
         <p className="text-white/50">{playlist.track_count} tracks • {new Date(playlist.created_at).toLocaleDateString()}</p>
       </div>
 

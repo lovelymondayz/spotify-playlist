@@ -27,7 +27,7 @@ export default function Playlists() {
     <div className="space-y-6">
       <div className="flex items-center space-x-3">
         <ListMusic className="w-6 h-6 text-green-400" />
-        <h1 className="text-3xl font-bold text-white">Your Playlists</h1>
+        <h1 className="text-3xl font-semibold text-white">Your Playlists</h1>
       </div>
 
       {playlists.length === 0 ? (

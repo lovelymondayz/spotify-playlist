@@ -10,12 +10,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const loc = useLocation()
   return (
     <div className="min-h-screen bg-black">
-      <nav className="border-b border-white/10 backdrop-blur-xl bg-black/50 sticky top-0 z-50">
+      <nav className="border-b border-white/10  bg-black/50 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div className="flex items-center space-x-2">
               <Music className="w-6 h-6 text-green-400" />
-              <span className="text-lg font-bold gradient-text">VibeCheck</span>
+              <span className="text-lg font-semibold gradient-text">VibeCheck</span>
             </div>
             <div className="flex space-x-1">
               {nav.map(item => {
